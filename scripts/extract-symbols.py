@@ -2,7 +2,7 @@
 """Régénère symbols.js (tables sep.* / icon.* d'OMP) depuis le binaire `omp` installé.
 
 Usage:
-    python3 extract-symbols.py [chemin/vers/omp]
+    python3 scripts/extract-symbols.py [chemin/vers/omp]
 
 Les tables vivent dans le bundle JS du binaire (module `.../status-line/symbols.ts`,
 une table par preset : unicode, nerd, ascii). On les retrouve en cherchant les lignes
@@ -18,7 +18,7 @@ import sys
 
 PAIR = re.compile(r'^\s*"([a-zA-Z]+\.[A-Za-z0-9]+)":\s*"(.*?)",?$')
 PRESETS = ("unicode", "nerd", "ascii")
-OUT = pathlib.Path(__file__).with_name("symbols.js")
+OUT = pathlib.Path(__file__).resolve().parent.parent / "Web" / "symbols.js"
 
 
 def resolve_binary(arg):

@@ -34,7 +34,7 @@
   section{border-right:1px solid var(--line);overflow:auto;padding:12px}
   section:last-child{border-right:0}
   h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:0 0 8px}
-  button,select,input[type=text],textarea{background:var(--panel2);color:var(--fg);border:1px solid var(--line);
+  button,select,input[type=text],input[type=number],textarea{background:var(--panel2);color:var(--fg);border:1px solid var(--line);
     border-radius:6px;padding:5px 8px;font:inherit}
   button{cursor:pointer}
   button:hover{border-color:var(--accent)}
@@ -64,7 +64,7 @@
   #presets{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}
   #presets button{width:100%;text-align:center}
   button.active{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:600}
-  #themeSwitch{display:flex;gap:4px;margin-right:2px}
+  #langSwitch,#themeSwitch{display:flex;gap:4px;margin-right:2px}
   #symBadge{margin-right:6px}
   .catalog .seg{margin:0}
   .cat-left{border-color:var(--accent);background:var(--used-left-bg)}
@@ -138,33 +138,37 @@
   <span class="grow"></span>
   <span class="pill" id="versionBadge" title="Version de l'app — synchronisée avec le VERSION du hub">v…</span>
   <span class="pill" id="symBadge">symbols: nerd</span>
+  <div id="langSwitch">
+    <button class="tiny" data-lang="fr" title="Français">FR</button>
+    <button class="tiny" data-lang="en" title="English">EN</button>
+  </div>
   <div id="themeSwitch">
     <button class="tiny" data-theme="auto">Auto</button>
-    <button class="tiny" data-theme="light" title="Thème clair">Clair</button>
-    <button class="tiny" data-theme="dark" title="Catppuccin Frappé">Sombre</button>
+    <button class="tiny" data-theme="light" data-i18n="themeLight" data-i18n-title="themeLightTitle" title="Thème clair">Clair</button>
+    <button class="tiny" data-theme="dark" data-i18n="themeDark" data-i18n-title="themeDarkTitle" title="Catppuccin Frappé">Sombre</button>
   </div>
-  <button id="btnImportOpen" class="tiny" title="Importer une config existante">Importer</button>
-  <button id="btnExport" class="primary" title="Exporter la config (⌘E)">Exporter ▾</button>
-  <button id="btnReset" class="tiny">Réinitialiser</button>
+  <button id="btnImportOpen" class="tiny" data-i18n="importOpenBtn" data-i18n-title="importOpenTitle" title="Importer une config existante">Importer</button>
+  <button id="btnExport" class="primary" data-i18n="exportBtn" data-i18n-title="exportBtnTitle" title="Exporter la config (⌘E)">Exporter ▾</button>
+  <button id="btnReset" class="tiny" data-i18n="resetBtn">Réinitialiser</button>
 </header>
 
 <main>
   <!-- ── gauche : catalogue ───────────────────────────────────────── -->
   <section>
-    <h2>Catalogue <span class="pill" id="catCount">26/26</span></h2>
-    <input type="text" id="search" placeholder="filtrer…" style="width:100%;margin-bottom:6px">
-    <div class="legend">
+    <h2><span data-i18n="catalogTitle">Catalogue</span> <span class="pill" id="catCount">29/29</span></h2>
+    <input type="text" id="search" data-i18n-placeholder="searchPlaceholder" placeholder="filtrer…" style="width:100%;margin-bottom:6px">
+    <div class="legend" id="legend" data-i18n-html="legend">
       <span><i>◀</i> gauche</span><span><i>▶</i> droite</span><span><i>◀▶</i> les deux</span>
       <span><i>×2</i> présent deux fois</span>
     </div>
     <label class="tiny" style="font-size:12px;margin:0 0 8px"><input type="checkbox" id="hideUsed">
-      masquer les segments déjà utilisés</label>
+      <span data-i18n="hideUsed" style="color:inherit;flex:none">masquer les segments déjà utilisés</span></label>
     <div class="catrow" id="catalog"></div>
   </section>
 
   <!-- ── centre : listes + aperçu ─────────────────────────────────── -->
   <section>
-    <h2>Aperçu TUI</h2>
+    <h2 data-i18n="previewTitle">Aperçu TUI</h2>
     <div class="preview" id="preview"></div>
     <p class="note" id="previewNote"></p>
 
@@ -178,65 +182,66 @@
         <div class="drop" id="right" data-side="right"></div>
       </div>
     </div>
-    <p class="note" id="dndHint">Glisse une tuile pour la réordonner : un repère <b>« déposer ici »</b>
+    <p class="note" id="dndHint" data-i18n-html="dndHint">Glisse une tuile pour la réordonner : un repère <b>« déposer ici »</b>
       apparaît à la position d'arrivée ; dépose-la dans l'autre colonne pour changer de bord.
       <code>Alt</code>+<code>↑</code>/<code>↓</code> déplace la tuile sélectionnée.</p>
-    <p class="warn" id="trap" hidden>⚠️ <code>leftSegments</code>/<code>rightSegments</code> vide = rien ne s'affiche
+    <p class="warn" id="trap" data-i18n-html="trap" hidden>⚠️ <code>leftSegments</code>/<code>rightSegments</code> vide = rien ne s'affiche
       (le défaut du schéma est <code>[]</code>, pas « hérite du preset »).</p>
   </section>
 
   <!-- ── droite : presets, réglages, options, import/export ───────── -->
   <section>
-    <h2>Presets</h2>
+    <h2 data-i18n="presetsTitle">Presets</h2>
     <div id="presets"></div>
     <p class="note" id="presetNote"></p>
 
     <hr class="divider">
-    <h2>Réglages</h2>
+    <h2 data-i18n="settingsTitle">Réglages</h2>
     <div class="flexcol">
-      <label><span>separator <em title="sans effet en mode plain">ⓘ</em></span><select id="separator">
+      <label><span>separator <em data-i18n-title="sepPlainTip" title="sans effet en mode plain">ⓘ</em></span><select id="separator">
         <option>powerline</option><option>powerline-thin</option><option>slash</option><option>pipe</option>
         <option>block</option><option>none</option><option>ascii</option></select></label>
       <label><span>contextLine</span><select id="contextLine"><option>off</option><option>percentage</option>
         <option>annotated</option><option>embedded</option></select></label>
       <label><span>sessionAccent</span><input type="checkbox" id="sessionAccent"></label>
       <label><span>transparent</span><input type="checkbox" id="transparent"></label>
+      <label><span>compactThinkingLevel</span><input type="checkbox" id="compactThinkingLevel"></label>
       <label><span>showHookStatus</span><input type="checkbox" id="showHookStatus"></label>
-      <label><span>aperçu : données</span><select id="samples"><option value="rich">exemple riche</option>
-        <option value="real">ma session type</option><option value="empty">session vide</option></select></label>
-      <label><span>aperçu : glyphes</span><select id="symPreset"><option>nerd</option><option>unicode</option>
+      <label><span data-i18n="sampleDataLabel">aperçu : données</span><select id="samples"><option value="rich" data-i18n="sampleRich">exemple riche</option>
+        <option value="real" data-i18n="sampleReal">ma session type</option><option value="empty" data-i18n="sampleEmpty">session vide</option></select></label>
+      <label><span data-i18n="sampleGlyphsLabel">aperçu : glyphes</span><select id="symPreset"><option>nerd</option><option>unicode</option>
         <option>ascii</option></select></label>
     </div>
 
     <hr class="divider">
-    <h2>Options du segment</h2>
+    <h2 data-i18n="segOptionsTitle">Options du segment</h2>
     <div id="options"><p class="note">Sélectionne un segment (dans une liste ou le catalogue).</p></div>
   </section>
 </main>
 
 <div id="backdrop" aria-hidden="true"></div>
-<aside id="drawer" aria-label="Export ou import">
+<aside id="drawer" data-i18n-aria="drawerAria" aria-label="Export ou import">
   <div class="drawer-head">
     <h2 style="margin:0" id="drawerTitle">Exporter la config</h2>
     <span class="grow"></span>
-    <button id="btnDrawerClose" class="tiny">Fermer ✕</button>
+    <button id="btnDrawerClose" class="tiny" data-i18n="closeBtn">Fermer ✕</button>
   </div>
   <div class="drawer-body">
     <div id="viewExport">
       <div class="tabs">
         <button data-tab="yaml" class="primary tiny">YAML</button>
-        <button data-tab="cmd" class="tiny">Commandes</button>
+        <button data-tab="cmd" class="tiny" data-i18n="tabCmd">Commandes</button>
         <button data-tab="json" class="tiny">JSON</button>
       </div>
       <pre id="export"></pre>
       <div class="row">
-        <button id="btnCopy" class="primary">Copier la config</button>
-        <button id="btnDownload" class="tiny">Télécharger config.yml</button>
+        <button id="btnCopy" class="primary" data-i18n="copyBtn">Copier la config</button>
+        <button id="btnDownload" class="tiny" data-i18n="downloadBtn">Télécharger config.yml</button>
       </div>
 
       <details>
-        <summary>Ce que l'aperçu ne peut pas montrer</summary>
-        <ul class="note" style="padding-left:18px">
+        <summary data-i18n="previewLimitsTitle">Ce que l'aperçu ne peut pas montrer</summary>
+        <ul class="note" style="padding-left:18px" data-i18n-html="previewLimitsList">
           <li><b>separator</b> : appliqué seulement en mode <code>box</code>/<code>band</code>. En mode
             <code>plain-*</code> (ton affichage), le séparateur est <code>·</code> en dur.</li>
           <li><b>usage</b> : le libellé du plan (ex. « OpenCode Go ») est toujours rendu — pas d'option.</li>
@@ -247,12 +252,12 @@
     </div>
 
     <div id="viewImport" hidden>
-      <p class="note" style="margin-top:0">Colle un bloc <code>statusLine:</code> (YAML), du JSON, ou la sortie
+      <p class="note" style="margin-top:0" data-i18n-html="importHelp">Colle un bloc <code>statusLine:</code> (YAML), du JSON, ou la sortie
         de <code>omp config list | grep statusLine</code>.</p>
       <textarea id="importText" placeholder="statusLine.preset = custom&#10;statusLine.leftSegments = [&quot;pi&quot;,&quot;model&quot;]&#10;…"></textarea>
       <div class="row">
-        <button id="btnImport" class="primary">Importer</button>
-        <button id="btnMine" class="tiny">Ma config actuelle</button>
+        <button id="btnImport" class="primary" data-i18n="importBtn">Importer</button>
+        <button id="btnMine" class="tiny" data-i18n="mineBtn">Ma config actuelle</button>
       </div>
       <p class="err" id="importErr"></p>
     </div>
@@ -264,46 +269,198 @@
 "use strict";
 const APP_VERSION = "2026.09.24";   // synchronisé par bump.py (source de vérité : VERSION du hub)
 const SYM = window.OMP_SYMBOLS;
-const SEGLIST = ("pi status model mode path git pr subagents session session_name collab vim hostname " +
-  "token_in token_out token_total token_rate cache_read cache_write cache_hit cost context_pct " +
+const SEGLIST = ("pi status model mode path git pr subagents session session_name collab stream vim tree hostname " +
+  "token_in token_out token_total token_rate cache_read cache_write cache_hit cache cost context_pct " +
   "context_total time_spent time usage").split(" ");
+
+// ── i18n (fr | en) ──────────────────────────────────────────────────────────
+const LANG_KEY = "omp-slc-lang";
+function detectLang(){
+  const qp = new URLSearchParams(location.search).get("lang");
+  if (qp === "fr" || qp === "en") return qp;
+  const saved = localStorage.getItem(LANG_KEY);
+  if (saved === "fr" || saved === "en") return saved;
+  return (navigator.language || "").toLowerCase().startsWith("fr") ? "fr" : "en";
+}
+let lang = detectLang();
+let drawerMode = "export";
+const I18N = {
+  fr: {
+    themeLight: "Clair", themeLightTitle: "Thème clair",
+    themeDark: "Sombre", themeDarkTitle: "Catppuccin Frappé",
+    importOpenBtn: "Importer", importOpenTitle: "Importer une config existante",
+    exportBtn: "Exporter ▾", exportBtnTitle: "Exporter la config (⌘E)",
+    resetBtn: "Réinitialiser",
+    catalogTitle: "Catalogue", searchPlaceholder: "filtrer…",
+    legend: "<span><i>◀</i> gauche</span><span><i>▶</i> droite</span><span><i>◀▶</i> les deux</span><span><i>×2</i> présent deux fois</span>",
+    hideUsed: "masquer les segments déjà utilisés",
+    previewTitle: "Aperçu TUI",
+    dndHint: "Glisse une tuile pour la réordonner : un repère <b>« déposer ici »</b> apparaît à la position d'arrivée ; dépose-la dans l'autre colonne pour changer de bord. <code>Alt</code>+<code>↑</code>/<code>↓</code> déplace la tuile sélectionnée.",
+    trap: "⚠️ <code>leftSegments</code>/<code>rightSegments</code> vide = rien ne s'affiche (le défaut du schéma est <code>[]</code>, pas « hérite du preset »).",
+    presetsTitle: "Presets", settingsTitle: "Réglages",
+    sepPlainTip: "sans effet en mode plain",
+    sampleDataLabel: "aperçu : données", sampleRich: "exemple riche", sampleReal: "ma session type", sampleEmpty: "session vide",
+    sampleGlyphsLabel: "aperçu : glyphes",
+    segOptionsTitle: "Options du segment",
+    drawerAria: "Export ou import", closeBtn: "Fermer ✕",
+    tabCmd: "Commandes", copyBtn: "Copier la config", copiedOk: "Copié ✓",
+    copiedErr: "Copie refusée — sélectionne le texte", downloadBtn: "Télécharger config.yml",
+    previewLimitsTitle: "Ce que l'aperçu ne peut pas montrer",
+    previewLimitsList: "<li><b>separator</b> : appliqué seulement en mode <code>box</code>/<code>band</code>. En mode <code>plain-*</code> (ton affichage), le séparateur est <code>·</code> en dur.</li>" +
+      "<li><b>usage</b> : le libellé du plan (ex. « OpenCode Go ») est toujours rendu — pas d'option.</li>" +
+      "<li>Couleurs : issues du thème (<code>titanium</code>), schématisées ici.</li>" +
+      "<li>Un segment sans données se masque tout seul (git hors repo, pr sans PR, subagents à 0…).</li>",
+    importHelp: "Colle un bloc <code>statusLine:</code> (YAML), du JSON, ou la sortie de <code>omp config list | grep statusLine</code>.",
+    importBtn: "Importer", mineBtn: "Ma config actuelle",
+    buildSub: v => `omp ${v} — segments, options, aperçu, export`,
+    buildTitle: b => `Glyphes et séparateurs extraits d'omp ${b.version} (${b.source}) le ${b.extractedAt}${b.binary ? ` — ${b.binary}` : ""}\nRégénérer après une mise à jour : python3 scripts/extract-symbols.py`,
+    buildUnknownTitle: "Version d'OMP inconnue : régénérer symbols.js (python3 scripts/extract-symbols.py)",
+    symBadge: (sym, th) => `symbols: ${sym} · thème: ${th}`,
+    verTitle: v => `OMP Status Line Creator v${v} — VERSION du dépôt (vérifier avec bump.py --check)`,
+    previewNote: (shown, total) => `${shown}/${total} segments visibles — séparateur « · » (mode plain, hardcodé). Le réglage separator ne s'applique qu'en mode box/band.`,
+    unknownSeg: "segment inconnu", toggleSide: "basculer gauche/droite", remove: "retirer",
+    emptyList: "vide", noMatch: "aucun segment ne correspond",
+    sideLeft: n => `gauche ×${n}`, sideRight: n => `droite ×${n}`,
+    usedTip: s => ` — utilisé : ${s}`, unusedTip: " — non utilisé", previewTip: s => `aperçu : ${s}`,
+    presetCustom: "preset: custom — les listes ci-dessous sont écrites dans config.yml et appliquées par OMP.",
+    presetNamed: p => `preset: ${p} — OMP utilise les listes de ce preset et ignore celles du fichier ; toute modification ci-dessous bascule sur custom.`,
+    selectSegPrompt: "Sélectionne un segment (dans une liste ou le catalogue).",
+    unknownSegErr: id => `Segment inconnu : ${id}`,
+    noOpts: "Aucune option — seuls <code>pi</code>, <code>model</code>, <code>path</code>, <code>git</code>, <code>time</code> et <code>usage</code> en lisent.",
+    ompDefaults: s => `défauts OMP : ${s}`,
+    drawerImport: "Importer une config", drawerExport: "Exporter la config",
+    importEmpty: "rien d'exploitable trouvé dans le texte",
+    importUnknown: s => `⚠️ segments inconnus (ignorés par OMP) : ${s}`,
+    dropHere: "déposer ici"
+  },
+  en: {
+    themeLight: "Light", themeLightTitle: "Light theme",
+    themeDark: "Dark", themeDarkTitle: "Catppuccin Frappé",
+    importOpenBtn: "Import", importOpenTitle: "Import an existing config",
+    exportBtn: "Export ▾", exportBtnTitle: "Export config (⌘E)",
+    resetBtn: "Reset",
+    catalogTitle: "Catalog", searchPlaceholder: "filter…",
+    legend: "<span><i>◀</i> left</span><span><i>▶</i> right</span><span><i>◀▶</i> both</span><span><i>×2</i> used twice</span>",
+    hideUsed: "hide already used segments",
+    previewTitle: "TUI Preview",
+    dndHint: "Drag a tile to reorder it: a <b>“drop here”</b> marker shows the landing position; drop it in the other column to switch sides. <code>Alt</code>+<code>↑</code>/<code>↓</code> moves the selected tile.",
+    trap: "⚠️ Empty <code>leftSegments</code>/<code>rightSegments</code> = nothing renders (the schema default is <code>[]</code>, not “inherit from preset”).",
+    presetsTitle: "Presets", settingsTitle: "Settings",
+    sepPlainTip: "no effect in plain mode",
+    sampleDataLabel: "preview: data", sampleRich: "rich sample", sampleReal: "my typical session", sampleEmpty: "empty session",
+    sampleGlyphsLabel: "preview: glyphs",
+    segOptionsTitle: "Segment options",
+    drawerAria: "Export or import", closeBtn: "Close ✕",
+    tabCmd: "Commands", copyBtn: "Copy config", copiedOk: "Copied ✓",
+    copiedErr: "Copy blocked — select the text", downloadBtn: "Download config.yml",
+    previewLimitsTitle: "What the preview cannot show",
+    previewLimitsList: "<li><b>separator</b>: only applies in <code>box</code>/<code>band</code> mode. In <code>plain-*</code> mode (your display), the separator is hardcoded to <code>·</code>.</li>" +
+      "<li><b>usage</b>: the plan label (e.g. “OpenCode Go”) is always rendered — no option disables it.</li>" +
+      "<li>Colors: derived from the theme (<code>titanium</code>), shown schematically here.</li>" +
+      "<li>A segment with no data hides itself automatically (git outside a repo, pr with no PR, subagents at 0…).</li>",
+    importHelp: "Paste a <code>statusLine:</code> block (YAML), JSON, or the output of <code>omp config list | grep statusLine</code>.",
+    importBtn: "Import", mineBtn: "My current config",
+    buildSub: v => `omp ${v} — segments, options, preview, export`,
+    buildTitle: b => `Glyphs and separators extracted from omp ${b.version} (${b.source}) on ${b.extractedAt}${b.binary ? ` — ${b.binary}` : ""}\nRegenerate after an update: python3 scripts/extract-symbols.py`,
+    buildUnknownTitle: "Unknown OMP version: regenerate symbols.js (python3 scripts/extract-symbols.py)",
+    symBadge: (sym, th) => `symbols: ${sym} · theme: ${th}`,
+    verTitle: v => `OMP Status Line Creator v${v} — VERSION du dépôt (vérifier avec python3 scripts/bump.py --check)`,
+    previewNote: (shown, total) => `${shown}/${total} visible segments — separator “·” (plain mode, hardcoded). The separator setting only applies in box/band mode.`,
+    unknownSeg: "unknown segment", toggleSide: "switch left/right", remove: "remove",
+    emptyList: "empty", noMatch: "no matching segments",
+    sideLeft: n => `left ×${n}`, sideRight: n => `right ×${n}`,
+    usedTip: s => ` — used: ${s}`, unusedTip: " — unused", previewTip: s => `preview: ${s}`,
+    presetCustom: "preset: custom — the lists below are written to config.yml and applied by OMP.",
+    presetNamed: p => `preset: ${p} — OMP uses this preset's lists and ignores the file's lists; any edit below switches to custom.`,
+    selectSegPrompt: "Select a segment (from a list or the catalog).",
+    unknownSegErr: id => `Unknown segment: ${id}`,
+    noOpts: "No options — only <code>pi</code>, <code>model</code>, <code>path</code>, <code>git</code>, <code>time</code>, and <code>usage</code> read options.",
+    ompDefaults: s => `OMP defaults: ${s}`,
+    drawerImport: "Import config", drawerExport: "Export config",
+    importEmpty: "nothing usable found in the text",
+    importUnknown: s => `⚠️ unknown segments (ignored by OMP): ${s}`,
+    dropHere: "drop here"
+  }
+};
+function t(key, ...args){
+  const v = I18N[lang]?.[key] ?? I18N.fr[key];
+  return typeof v === "function" ? v(...args) : v;
+}
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
 
 // ── métadonnées : description + rendu d'exemple (icône, valeur) ──────────────
 // always = visible même session vide · real = présent dans ta session type ·
 // sans flag = seulement en aperçu « riche »
 const SEG = {
-  pi:{d:"Icône de marque ; pendant un turn : spinner + durée ; subagent focalisé : son id", i:"omp", v:"", always:1, side:"left"},
-  status:{d:"Statuts publiés par les extensions (ctx.ui.setStatus)", i:null, v:"build ok", side:"left"},
-  model:{d:"Modèle courant (+ niveau de réflexion, icônes fast/advisor)", i:"model", v:"opencode-go/glm-5.3-flash (2x)", always:1, side:"left",
-    opts:{showThinkingLevel:{t:"bool",def:true}}},
-  mode:{d:"Badge Plan / Prewalk / Goal / Vibe / Loop", i:"plan", v:"Plan", side:"left"},
-  path:{d:"Répertoire courant (worktree, dossier scratch)", i:"folder", v:"~/Documents/MODAL", always:1, side:"left",
+  pi:{d:"Icône de marque ; pendant un turn : spinner + durée ; subagent focalisé : son id",
+    en:"Brand icon; during a turn: spinner + duration; focused subagent: its id", i:"omp", v:"", always:1, side:"left",
+    opts:{showProfile:{t:"bool",def:true}}},
+  status:{d:"Statuts publiés par les extensions (ctx.ui.setStatus)",
+    en:"Statuses published by extensions (ctx.ui.setStatus)", i:null, v:"build ok", side:"left"},
+  model:{d:"Modèle courant (+ niveau de réflexion, icônes fast/advisor)",
+    en:"Current model (+ thinking level, fast/advisor icons)", i:"model", v:"opencode-go/glm-5.3-flash (2x)", always:1, side:"left",
+    opts:{showThinkingLevel:{t:"bool",def:true},display:{t:"enum",vals:["name","id","full"],def:"name"},showProvider:{t:"bool",def:false},maxLength:{t:"num",def:"",optional:true}}},
+  mode:{d:"Badge Plan / Prewalk / Goal / Vibe / Loop",
+    en:"Plan / Prewalk / Goal / Vibe / Loop badge", i:"plan", v:"Plan", side:"left"},
+  path:{d:"Répertoire courant (worktree, dossier scratch)",
+    en:"Current directory (worktree, scratch folder)", i:"folder", v:"~/Documents/MODAL", always:1, side:"left",
     opts:{abbreviate:{t:"bool",def:true},maxLength:{t:"num",def:40},stripWorkPrefix:{t:"bool",def:true}}},
-  git:{d:"Branche + staged/unstaged/untracked", i:"branch", v:"main ●2 ✚1 ?3", side:"left",
+  git:{d:"Branche + staged/unstaged/untracked",
+    en:"Branch + staged/unstaged/untracked", i:"branch", v:"main ●2 ✚1 ?3", side:"left",
     opts:{showBranch:{t:"bool",def:true},showStaged:{t:"bool",def:true},showUnstaged:{t:"bool",def:true},showUntracked:{t:"bool",def:true}}},
-  pr:{d:"Numéro de PR (lien hypertexte)", i:"pr", v:"#412", side:"left"},
-  subagents:{d:"Nombre de subagents vivants", i:"agents", v:"2", side:"left"},
-  session:{d:"Id de session (8 caractères)", i:"session", v:"01a09ee5", always:1, side:"left"},
-  session_name:{d:"Titre de la session (source de la teinte d'accent)", i:null, v:"Fix failing opencode plugins", real:1, side:"right"},
-  collab:{d:"Participants d'une session collaborative", i:null, v:"⇄ collab:3", side:"left"},
-  vim:{d:"Mode vim + lignes sélectionnées", i:"vimNormal", v:"NORMAL", side:"left"},
-  hostname:{d:"Nom de la machine", i:null, v:"macbook-air6", always:1, side:"left"},
-  token_in:{d:"Tokens d'entrée frais (cumul session)", i:"input", v:"118K", real:1, side:"right"},
-  token_out:{d:"Tokens générés (cumul session)", i:"output", v:"85K", real:1, side:"right"},
-  token_total:{d:"Somme entrée+sortie+cache write+orchestration", i:"tokens", v:"203K", side:"right"},
-  token_rate:{d:"Débit de génération (tok/s)", i:"throughput", v:"166.0 tok/s", real:1, side:"right"},
-  cache_read:{d:"Tokens relus depuis le cache prompt", i:"cache", v:"11M", real:1, side:"right"},
-  cache_write:{d:"Tokens écrits dans le cache prompt", i:"cache", v:"412K", side:"right"},
-  cache_hit:{d:"cacheRead / (cacheRead + cacheWrite + input), en %", i:"cache", v:"98.90%", real:1, side:"right"},
-  cost:{d:"Coût session (+ ↑/↓ peak, ★ premium, + advisor)", i:"cost", v:"$0.10", real:1, side:"right"},
-  context_pct:{d:"Remplissage de la fenêtre (+ icône auto-compaction)", i:"context", v:"19.2%/1M", auto:1, always:1, side:"right"},
-  context_total:{d:"Taille de la fenêtre de contexte", i:"context", v:"1M", side:"right"},
-  time_spent:{d:"Temps actif cumulé (hors attente)", i:"time", v:"15m1s", real:1, side:"right"},
-  time:{d:"Horloge locale", i:"time", v:"9:34:02", always:1, side:"right",
+  pr:{d:"Numéro de PR (lien hypertexte)",
+    en:"PR number (hyperlink)", i:"pr", v:"#412", side:"left"},
+  subagents:{d:"Nombre de subagents vivants",
+    en:"Number of live subagents", i:"agents", v:"2", side:"left"},
+  session:{d:"Id de session (8 caractères)",
+    en:"Session ID (8 characters)", i:"session", v:"01a09ee5", always:1, side:"left"},
+  session_name:{d:"Titre de la session (source de la teinte d'accent)",
+    en:"Session title (source of the accent tint)", i:null, v:"Fix failing opencode plugins", real:1, side:"right"},
+  collab:{d:"Participants d'une session collaborative",
+    en:"Participants in a collaborative session", i:null, v:"⇄ collab:3", side:"left"},
+  stream:{d:"Spectateurs du stream live / enregistrement (REC)",
+    en:"Live stream viewers / recording indicator (REC)", i:null, v:"LIVE 2", side:"left"},
+  vim:{d:"Mode vim + lignes sélectionnées",
+    en:"Vim mode + selected lines", i:"vimNormal", v:"NORMAL", side:"left"},
+  tree:{d:"Position dans l'arbre de session (branche + avance)",
+    en:"Session tree position (branch + turns ahead)", i:null, v:"1/3 · 2 ahead", side:"left"},
+  hostname:{d:"Nom de la machine",
+    en:"Machine hostname", i:null, v:"macbook-air6", always:1, side:"left"},
+  token_in:{d:"Tokens d'entrée frais (cumul session)",
+    en:"Fresh input tokens (session total)", i:"input", v:"118K", real:1, side:"right"},
+  token_out:{d:"Tokens générés (cumul session)",
+    en:"Generated output tokens (session total)", i:"output", v:"85K", real:1, side:"right"},
+  token_total:{d:"Somme entrée+sortie+cache write+orchestration",
+    en:"Sum of input + output + cache write + orchestration", i:"tokens", v:"203K", side:"right"},
+  token_rate:{d:"Débit de génération (tok/s)",
+    en:"Generation throughput (tok/s)", i:"throughput", v:"166.0 tok/s", real:1, side:"right"},
+  cache_read:{d:"Tokens relus depuis le cache prompt",
+    en:"Tokens read back from prompt cache", i:"cache", v:"11M", real:1, side:"right"},
+  cache_write:{d:"Tokens écrits dans le cache prompt",
+    en:"Tokens written to prompt cache", i:"cache", v:"412K", side:"right"},
+  cache_hit:{d:"cacheRead / (cacheRead + cacheWrite + input), en %",
+    en:"cacheRead / (cacheRead + cacheWrite + input), in %", i:"cache", v:"98.90%", real:1, side:"right"},
+  cache:{d:"État du cache prompt (chaud/froid)",
+    en:"Prompt cache state (warm/cold)", i:"cacheWarm", v:"", real:1, side:"right"},
+  cost:{d:"Coût session (+ ↑/↓ peak, ★ premium, + advisor)",
+    en:"Session cost (+ ↑/↓ peak, ★ premium, + advisor)", i:"cost", v:"$0.10", real:1, side:"right"},
+  context_pct:{d:"Remplissage de la fenêtre (+ icône auto-compaction)",
+    en:"Context window usage (+ auto-compaction icon)", i:"context", v:"19.2%/1M", auto:1, always:1, side:"right"},
+  context_total:{d:"Taille de la fenêtre de contexte",
+    en:"Context window size", i:"context", v:"1M", side:"right"},
+  time_spent:{d:"Temps actif cumulé (hors attente)",
+    en:"Cumulative active time (excluding idle)", i:"time", v:"15m1s", real:1, side:"right"},
+  time:{d:"Horloge locale",
+    en:"Local clock", i:"time", v:"9:34:02", always:1, side:"right",
     opts:{format:{t:"enum",vals:["24h","12h"],def:"24h"},showSeconds:{t:"bool",def:false}}},
-  usage:{d:"Fenêtres de quota d'abonnement 5h/1d/7d/mois (+ reset)", i:"time",
-    v:"OpenCode Go · 5h 3% (4h 7m) · 7d 1% (6d 16h) · mo 95% (17d 5h)", real:1, side:"right"}
+  usage:{d:"Fenêtres de quota d'abonnement 5h/1d/7d/mois (+ reset)",
+    en:"Subscription quota windows 5h/1d/7d/mo (+ reset)", i:"time",
+    v:"OpenCode Go · 5h 3% (4h 7m) · 7d 1% (6d 16h) · mo 95% (17d 5h)", real:1, side:"right",
+    opts:{showResetCredits:{t:"bool",def:true}}}
 };
+function segDesc(id){ const m = SEG[id]; return m ? (lang === "en" ? (m.en || m.d) : m.d) : t("unknownSeg"); }
 
 // ── presets exacts (status-line/presets.ts) + les sélections PK ─────────────
 const PRESETS = {
@@ -320,7 +477,7 @@ const PRESETS = {
       sep:"powerline", ompPreset:"custom",
       opts:{model:{showThinkingLevel:true}, path:{abbreviate:true,maxLength:60}},
       contextLine:"embedded", sessionAccent:true, transparent:false, showHookStatus:true},
-  default:{left:["pi","vim","model","mode","collab","path","git","pr","context_pct","cost"],right:["session_name"],
+  default:{left:["pi","vim","model","mode","collab","stream","path","git","pr","context_pct","cost"],right:["session_name"],
     sep:"powerline-thin",opts:{model:{showThinkingLevel:true},path:{abbreviate:true,maxLength:40,stripWorkPrefix:true},
     git:{showBranch:true,showStaged:true,showUnstaged:true,showUntracked:true}}},
   minimal:{left:["vim","path","git"],right:["session_name","mode","context_pct"],sep:"slash",
@@ -328,11 +485,11 @@ const PRESETS = {
   compact:{left:["vim","model","mode","git","pr"],right:["session_name","cost","context_pct"],sep:"powerline-thin",
     opts:{model:{showThinkingLevel:false},git:{showBranch:true,showStaged:true,showUnstaged:true,showUntracked:false}}},
   full:{left:["pi","vim","hostname","model","mode","path","git","pr","subagents"],
-    right:["session_name","cache_hit","token_in","token_out","token_rate","cache_read","cost","context_pct","time_spent","time"],
+    right:["session_name","cache_hit","token_in","token_out","token_rate","cache_read","cache","usage","cost","context_pct","time_spent","time"],
     sep:"powerline",opts:{model:{showThinkingLevel:true},path:{abbreviate:true,maxLength:50},
     git:{showBranch:true,showStaged:true,showUnstaged:true,showUntracked:true},time:{format:"24h",showSeconds:false}}},
   nerd:{left:["pi","vim","hostname","model","mode","path","git","pr","session","subagents"],
-    right:["session_name","token_in","token_out","cache_read","cache_write","token_rate","cost","context_pct",
+    right:["session_name","token_in","token_out","cache_read","cache_write","token_rate","cache","usage","cost","context_pct",
       "context_total","time_spent","time"],
     sep:"powerline",opts:{model:{showThinkingLevel:true},path:{abbreviate:true,maxLength:60},
     git:{showBranch:true,showStaged:true,showUnstaged:true,showUntracked:true},time:{format:"24h",showSeconds:true}}},
@@ -345,7 +502,7 @@ const PRESETS = {
 
 // config actuelle de l'utilisateur (état de départ)
 const MINE = {preset:"custom",separator:"ascii",contextLine:"embedded",sessionAccent:true,transparent:false,
-  showHookStatus:true,
+  compactThinkingLevel:false,showHookStatus:true,
   left:["pi","vim","hostname","mode","path","git","pr","model","session","subagents"],
   right:["session_name","token_in","token_out","cache_read","cache_write","cache_hit","token_rate","cost",
     "context_pct","time_spent","time","usage"],
@@ -358,11 +515,11 @@ const LS = "omp-statusline-creator";
 let S = load() || structuredClone(MINE);
 let selected = null, tab = "yaml", symbols = document.getElementById("symPreset").value;
 
-function load(){ try{ const r = localStorage.getItem(LS); return r ? JSON.parse(r) : null; }catch{ return null; } }
+function load(){ try{ const r = localStorage.getItem(LS); return r ? { compactThinkingLevel: false, ...JSON.parse(r) } : null; }catch{ return null; } }
 function save(){ localStorage.setItem(LS, JSON.stringify(S)); }
 function defOpts(id){
   const o = {}; const meta = SEG[id]?.opts || {};
-  for (const [k,v] of Object.entries(meta)) o[k] = v.def;
+  for (const [k,v] of Object.entries(meta)) if (!v.optional) o[k] = v.def;
   return o;
 }
 function optsFor(id){ return S.opts[id] || defOpts(id); }
@@ -379,6 +536,7 @@ function segRender(id, { respectMode = true } = {}){
     if (mode === "real" && !(m.always || m.real)) return null;
   }
   if (id === "pi") return icon("omp");
+  if (id === "cache") return icon("cacheWarm");
   const g = icon(m.i);
   let s = g ? g + " " + m.v : m.v;
   if (id === "time") s = (g ? g + " " : "") + (optsFor("time").showSeconds ? "9:34:02" : "9:34");
@@ -396,34 +554,32 @@ function renderPreview(){
     ? "─".repeat(Math.max(2, W - right.length - 3)) + " " + right + " ─"
     : "─".repeat(W);
   const out = [
-    `<span class="pv-dim">${top}</span>`,
+    `<span class="pv-dim">${esc(top)}</span>`,
     `<span class="pv-dim">❯</span>`,
     `<span class="pv-dim">${"─".repeat(W)}</span>`,
-    left ? " " + left : `<span class="pv-dim">…</span>`
+    left ? " " + esc(left) : `<span class="pv-dim">…</span>`
   ].join("\n");
   document.getElementById("preview").innerHTML = out;
   const shown = L.length + R.length, total = S.left.length + S.right.length;
-  document.getElementById("previewNote").textContent =
-    `${shown}/${total} segments visibles — séparateur « · » (mode plain, hardcodé). ` +
-    `Le réglage separator ne s'applique qu'en mode box/band.`;
+  document.getElementById("previewNote").textContent = t("previewNote", shown, total);
 }
 
 // ── listes ──────────────────────────────────────────────────────────────────
 function segRow(id, side, idx){
-  const m = SEG[id] || {d:"segment inconnu", v:""};
+  const m = SEG[id] || {v:""};
   const opts = Object.keys(m.opts || {}).length;
   const sample = segRender(id, { respectMode: false }) ?? "";
   return `<div class="seg${selected===side+":"+idx?" sel":""}" draggable="true" data-side="${side}" data-idx="${idx}">
-    <span class="grip">⠿</span><span class="name">${id}</span><span class="sample">${sample}</span>
+    <span class="grip">⠿</span><span class="name">${esc(id)}</span><span class="sample">${esc(sample)}</span>
     ${opts ? `<span class="tag">${opts} opt</span>` : ""}
-    <button class="tiny" data-move="${side}:${idx}" title="basculer gauche/droite">⇄</button>
-    <button class="tiny" data-del="${side}:${idx}" title="retirer">×</button></div>`;
+    <button class="tiny" data-move="${side}:${idx}" title="${esc(t("toggleSide"))}">⇄</button>
+    <button class="tiny" data-del="${side}:${idx}" title="${esc(t("remove"))}">×</button></div>`;
 }
 function renderLists(){
   for (const side of ["left","right"]){
     document.getElementById(side).innerHTML =
       S[side].map((id,i)=>segRow(id,side,i)).join("") ||
-      `<p class="note">vide</p>`;
+      `<p class="note">${esc(t("emptyList"))}</p>`;
   }
   document.getElementById("nLeft").textContent = S.left.length;
   document.getElementById("nRight").textContent = S.right.length;
@@ -440,49 +596,50 @@ function renderCatalog(){
   })).filter(({ id, l, r }) => {
     if (hideUsed && (l || r)) return false;
     if (!q) return true;
-    return id.includes(q) || (SEG[id]?.d || "").toLowerCase().includes(q);
+    return id.includes(q) || segDesc(id).toLowerCase().includes(q) || (SEG[id]?.d || "").toLowerCase().includes(q);
   });
   document.getElementById("catCount").textContent = `${rows.length}/${SEGLIST.length}`;
   document.getElementById("catalog").innerHTML = rows.map(({ id, l, r }) => {
     const cls = l && r ? "both" : l ? "left" : r ? "right" : "none";
     const badge = (l ? `◀${l > 1 ? "×" + l : ""}` : "") + (r ? `▶${r > 1 ? "×" + r : ""}` : "");
     const opts = Object.keys(SEG[id]?.opts || {}).length;
-    const sides = [l && `gauche ×${l}`, r && `droite ×${r}`].filter(Boolean).join(", ");
+    const sides = [l && t("sideLeft", l), r && t("sideRight", r)].filter(Boolean).join(", ");
     const sample = segRender(id, { respectMode: false }) ?? "";
-    return `<div class="seg cat-${cls}" data-add="${id}" title="${SEG[id]?.d || ""}${sides ? ` — utilisé : ${sides}` : " — non utilisé"}&#10;aperçu : ${sample}">
-      <span class="name">${id}</span><span class="sample">${sample}</span>${badge ? `<span class="badge">${badge}</span>` : ""}
+    const tip = `${segDesc(id)}${sides ? t("usedTip", sides) : t("unusedTip")}\n${t("previewTip", sample)}`;
+    return `<div class="seg cat-${cls}" data-add="${esc(id)}" title="${esc(tip)}">
+      <span class="name">${esc(id)}</span><span class="sample">${esc(sample)}</span>${badge ? `<span class="badge">${badge}</span>` : ""}
       ${opts ? `<span class="tag">opt</span>` : ""}</div>`;
-  }).join("") || `<p class="note">aucun segment ne correspond</p>`;
+  }).join("") || `<p class="note">${esc(t("noMatch"))}</p>`;
 }
 function renderPresets(){
   document.getElementById("presets").innerHTML = Object.keys(PRESETS)
     .map(p=>`<button class="tiny${p===S.preset?" active":""}" data-preset="${p}">${p}</button>`).join("");
   document.getElementById("presetNote").textContent = S.preset === "custom"
-    ? "preset: custom — les listes ci-dessous sont écrites dans config.yml et appliquées par OMP."
-    : `preset: ${S.preset} — OMP utilise les listes de ce preset et ignore celles du fichier ; ` +
-      "toute modification ci-dessous bascule sur custom.";
+    ? t("presetCustom")
+    : t("presetNamed", S.preset);
 }
 
 // ── options ─────────────────────────────────────────────────────────────────
 function renderOptions(){
   const box = document.getElementById("options");
-  if (!selected){ box.innerHTML = `<p class="note">Sélectionne un segment (dans une liste ou le catalogue).</p>`; return; }
-  const id = selected.split(":")[0] === "add" ? selected.split(":")[1] : S[selected.split(":")[0]][+selected.split(":")[1]];
-  const m = SEG[id];
-  if (!m){ box.innerHTML = `<p class="err">Segment inconnu : ${id}</p>`; return; }
+  if (!selected){ box.innerHTML = `<p class="note">${esc(t("selectSegPrompt"))}</p>`; return; }
+  const [selSide, selRest] = selected.split(":");
+  const id = selSide === "add" ? selRest : S[selSide]?.[+selRest];
+  const m = id ? SEG[id] : null;
+  if (!m){ box.innerHTML = `<p class="err">${esc(t("unknownSegErr", id ?? ""))}</p>`; return; }
   const keys = Object.keys(m.opts || {});
-  if (!keys.length){ box.innerHTML = `<h2 style="margin:0 0 6px">${id}</h2>
-    <p class="note">${m.d}</p><p class="note">Aucune option — les 22 segments hors <code>model</code>,
-    <code>path</code>, <code>git</code>, <code>time</code> n'en lisent aucune.</p>`; return; }
+  if (!keys.length){ box.innerHTML = `<h2 style="margin:0 0 6px">${esc(id)}</h2>
+    <p class="note">${esc(segDesc(id))}</p><p class="note">${t("noOpts")}</p>`; return; }
   const cur = optsFor(id);
-  box.innerHTML = `<h2 style="margin:0 0 6px">${id}</h2><p class="note">${m.d}</p>` + keys.map(k=>{
+  box.innerHTML = `<h2 style="margin:0 0 6px">${esc(id)}</h2><p class="note">${esc(segDesc(id))}</p>` + keys.map(k=>{
     const spec = m.opts[k], val = cur[k] ?? spec.def;
-    if (spec.t === "bool") return `<label><span>${k}</span>
-      <input type="checkbox" data-opt="${id}:${k}" ${val?"checked":""}></label>`;
-    if (spec.t === "enum") return `<label><span>${k}</span>
-      <select data-opt="${id}:${k}">${spec.vals.map(v=>`<option ${v===val?"selected":""}>${v}</option>`).join("")}</select></label>`;
-    return `<label><span>${k}</span><input type="text" data-opt="${id}:${k}" value="${val}" size="6"></label>`;
-  }).join("") + `<p class="note">défauts OMP : ${keys.map(k=>`${k}=${m.opts[k].def}`).join(", ")}</p>`;
+    if (spec.t === "bool") return `<label><span>${esc(k)}</span>
+      <input type="checkbox" data-opt="${esc(id)}:${esc(k)}" ${val?"checked":""}></label>`;
+    if (spec.t === "enum") return `<label><span>${esc(k)}</span>
+      <select data-opt="${esc(id)}:${esc(k)}">${spec.vals.map(v=>`<option ${v===val?"selected":""}>${esc(v)}</option>`).join("")}</select></label>`;
+    if (spec.t === "num") return `<label><span>${esc(k)}</span><input type="number" min="1" data-opt="${esc(id)}:${esc(k)}" value="${esc(val)}"${spec.optional?' placeholder="auto"':""} style="width:76px"></label>`;
+    return `<label><span>${esc(k)}</span><input type="text" data-opt="${esc(id)}:${esc(k)}" value="${esc(val)}" size="6"></label>`;
+  }).join("") + `<p class="note">${esc(t("ompDefaults", keys.map(k=>`${k}=${m.opts[k].optional ? "auto" : m.opts[k].def}`).join(", ")))}</p>`;
 }
 
 // ── export ──────────────────────────────────────────────────────────────────
@@ -497,11 +654,11 @@ function yamlOpts(){
 }
 function toYaml(){
   const o = yamlOpts();
-  const list = (arr)=> arr.map(x=>`    - ${x}`).join("\n");
+  const list = (arr)=> arr.length ? "\n" + arr.map(x=>`    - ${x}`).join("\n") : " []";
   let s = "statusLine:\n";
   s += `  preset: ${S.preset}\n  separator: ${S.separator}\n  contextLine: ${S.contextLine}\n`;
-  s += `  sessionAccent: ${S.sessionAccent}\n  transparent: ${S.transparent}\n  showHookStatus: ${S.showHookStatus}\n`;
-  s += `  leftSegments:\n${list(S.left)}\n  rightSegments:\n${list(S.right)}\n`;
+  s += `  sessionAccent: ${S.sessionAccent}\n  transparent: ${S.transparent}\n  compactThinkingLevel: ${!!S.compactThinkingLevel}\n  showHookStatus: ${S.showHookStatus}\n`;
+  s += `  leftSegments:${list(S.left)}\n  rightSegments:${list(S.right)}\n`;
   s += "  segmentOptions:\n";
   for (const [id, kv] of Object.entries(o)){
     s += `    ${id}:\n`;
@@ -517,13 +674,14 @@ function toCommands(){
     "omp config set statusLine.contextLine " + S.contextLine,
     "omp config set statusLine.sessionAccent " + S.sessionAccent,
     "omp config set statusLine.transparent " + S.transparent,
+    "omp config set statusLine.compactThinkingLevel " + !!S.compactThinkingLevel,
     "omp config set statusLine.showHookStatus " + S.showHookStatus,
     "omp config set statusLine.leftSegments " + q(S.left),
     "omp config set statusLine.rightSegments " + q(S.right),
     "omp config set statusLine.segmentOptions " + "'" + JSON.stringify(o) + "'"].join("\n");
 }
 function toJson(){ return JSON.stringify({preset:S.preset,separator:S.separator,contextLine:S.contextLine,
-  sessionAccent:S.sessionAccent,transparent:S.transparent,showHookStatus:S.showHookStatus,
+  sessionAccent:S.sessionAccent,transparent:S.transparent,compactThinkingLevel:!!S.compactThinkingLevel,showHookStatus:S.showHookStatus,
   leftSegments:S.left,rightSegments:S.right,segmentOptions:yamlOpts()}, null, 2); }
 function renderExport(){
   document.getElementById("export").textContent = tab === "cmd" ? toCommands() : tab === "json" ? toJson() : toYaml();
@@ -538,8 +696,9 @@ function setTab(name){
 const drawer = document.getElementById("drawer");
 const backdrop = document.getElementById("backdrop");
 function openDrawer(mode = "export"){
+  drawerMode = mode;
   const isImport = mode === "import";
-  document.getElementById("drawerTitle").textContent = isImport ? "Importer une config" : "Exporter la config";
+  document.getElementById("drawerTitle").textContent = t(isImport ? "drawerImport" : "drawerExport");
   document.getElementById("viewExport").hidden = isImport;
   document.getElementById("viewImport").hidden = !isImport;
   drawer.classList.add("open"); backdrop.classList.add("show"); backdrop.setAttribute("aria-hidden", "false");
@@ -589,18 +748,27 @@ function parseYamlStatusLine(text){
     if ((m = line.match(/^\s*([A-Za-z]+):\s*$/))){
       if (m[1] === "statusLine"){ curList = null; curMap = null; continue; }
       if (["leftSegments","rightSegments"].includes(m[1])){ out[m[1]] = []; curList = out[m[1]]; curMap = null; continue; }
-      if (m[1] === "segmentOptions"){ out.segmentOptions = {}; curMap = "seg"; continue; }
+      if (m[1] === "segmentOptions"){ out.segmentOptions = {}; curList = null; curMap = "seg"; continue; }
       if (curMap === "seg"){ out.segmentOptions[m[1]] = {}; curMap = m[1]; continue; }
       if (curMap){ out.segmentOptions[curMap][m[1]] = {}; continue; }
       continue;
     }
     if ((m = line.match(/^\s+([A-Za-z]+):\s+(.+?)\s*$/))){
-      const [,k,v0] = m; const v = v0.startsWith('"') ? JSON.parse(v0) : (v0 === "true" ? true : v0 === "false" ? false : v0);
-      if (curMap === "seg"){ out.segmentOptions[k] = {}; curMap = k; }
-      else if (curMap && typeof out.segmentOptions[curMap] === "object"){
+      const [,k,v0] = m;
+      let v = v0;
+      if (v0.startsWith('"') || v0.startsWith("[") || v0.startsWith("{")){
+        try { v = JSON.parse(v0); } catch {}
+      } else if (v0 === "true") v = true;
+      else if (v0 === "false") v = false;
+      if (curMap === "seg"){
+        if (v0 === "{}") continue;
+        out.segmentOptions[k] = {}; curMap = k;
+      } else if (curMap && typeof out.segmentOptions[curMap] === "object"){
         const [ok, ov] = [k, v0 === "true" ? true : v0 === "false" ? false : (isNaN(+v0) ? v0 : +v0)];
         out.segmentOptions[curMap][ok] = ov;
-      } else if (curList === null){ out[k] = Array.isArray(v) ? v : v; }
+      } else if (curList === null || ["leftSegments","rightSegments","segmentOptions"].includes(k)){
+        curList = null; out[k] = v;
+      }
       continue;
     }
   }
@@ -612,11 +780,11 @@ function applyImport(text){
   try { data = JSON.parse(text); }
   catch { data = parseYamlStatusLine(text); }
   if (!data || (!data.leftSegments && !data.rightSegments && !data.preset && !data.left && !data.right)){
-    err.textContent = "rien d'exploitable trouvé dans le texte"; return;
+    err.textContent = t("importEmpty"); return;
   }
   err.textContent = "";
-  const left = data.leftSegments || data.left || S.left;
-  const right = data.rightSegments || data.right || S.right;
+  const left = Array.isArray(data.leftSegments) ? data.leftSegments : (Array.isArray(data.left) ? data.left : S.left);
+  const right = Array.isArray(data.rightSegments) ? data.rightSegments : (Array.isArray(data.right) ? data.right : S.right);
   const unknown = [...left, ...right].filter(id=>!SEGLIST.includes(id));
   S = {
     preset: data.preset ?? S.preset,
@@ -624,11 +792,12 @@ function applyImport(text){
     contextLine: data.contextLine ?? S.contextLine,
     sessionAccent: data.sessionAccent ?? S.sessionAccent,
     transparent: data.transparent ?? S.transparent,
+    compactThinkingLevel: data.compactThinkingLevel ?? S.compactThinkingLevel,
     showHookStatus: data.showHookStatus ?? S.showHookStatus,
     left, right,
     opts: data.segmentOptions ?? data.opts ?? S.opts
   };
-  if (unknown.length) err.textContent = "⚠️ segments inconnus (ignorés par OMP) : " + unknown.join(", ");
+  if (unknown.length) err.textContent = t("importUnknown", unknown.join(", "));
   selected = null; save(); syncControls(); renderAll();
 }
 
@@ -647,16 +816,27 @@ function applyTheme(){
 function updateBadge(){
   const b = window.OMP_BUILD || {};
   const build = document.getElementById("ompBuild");
-  build.textContent = `omp ${b.version || "?"} — segments, options, aperçu, export`;
-  build.title = b.version
-    ? `Glyphes et séparateurs extraits d'omp ${b.version} (${b.source}) le ${b.extractedAt}`
-      + `${b.binary ? ` — ${b.binary}` : ""}\nRégénérer après une mise à jour : python3 extract-symbols.py`
-    : "Version d'OMP inconnue : régénérer symbols.js (python3 extract-symbols.py)";
+  build.textContent = t("buildSub", b.version || "?");
+  build.title = b.version ? t("buildTitle", b) : t("buildUnknownTitle");
   document.getElementById("symBadge").textContent =
-    `symbols: ${symbols} · thème: ${document.documentElement.dataset.theme}`;
+    t("symBadge", symbols, document.documentElement.dataset.theme);
   const vb = document.getElementById("versionBadge");
   vb.textContent = "v" + APP_VERSION;
-  vb.title = `OMP Status Line Creator v${APP_VERSION} — VERSION du hub (vérifier avec bump.py --check)`;
+  vb.title = t("verTitle", APP_VERSION);
+}
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll("#langSwitch button")
+    .forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+  document.querySelectorAll("[data-i18n-title]").forEach(el => { el.title = t(el.dataset.i18nTitle); });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+  document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+  if (slot) slot.textContent = t("dropHere");
+  document.getElementById("drawerTitle").textContent = t(drawerMode === "import" ? "drawerImport" : "drawerExport");
+  updateBadge();
+  renderAll();
 }
 darkMedia.addEventListener("change", applyTheme);
 
@@ -666,6 +846,7 @@ function syncControls(){
   document.getElementById("contextLine").value = S.contextLine;
   document.getElementById("sessionAccent").checked = !!S.sessionAccent;
   document.getElementById("transparent").checked = !!S.transparent;
+  document.getElementById("compactThinkingLevel").checked = !!S.compactThinkingLevel;
   document.getElementById("showHookStatus").checked = !!S.showHookStatus;
 }
 function setOpt(key, val){
@@ -684,7 +865,8 @@ function touch(){ if (S.preset !== "custom") S.preset = "custom"; save(); render
 let drag = null;
 let slot = null;
 function slotEl(){
-  if (!slot){ slot = document.createElement("div"); slot.className = "slot"; slot.textContent = "déposer ici"; }
+  if (!slot){ slot = document.createElement("div"); slot.className = "slot"; }
+  slot.textContent = t("dropHere");
   return slot;
 }
 function placeSlot(container, before /* element | null = fin de liste */){
@@ -709,6 +891,8 @@ function performDrop(to){
   if (from === to && fromIdx < at) at -= 1;      // la source quitte la même liste avant la cible
   const list = S[to];
   S[to] = [...list.slice(0, at), moved, ...list.slice(at)];
+  if (selected === from + ":" + fromIdx) selected = to + ":" + at;
+  else if (selected && !selected.startsWith("add:")) selected = null;
   drag = null; clearSlot(); touch();
 }
 function wireDnD(){
@@ -742,24 +926,44 @@ function wireDnD(){
 
 // ── événements ──────────────────────────────────────────────────────────────
 document.addEventListener("click", e=>{
-  const t = e.target.closest("button, .seg"); if (!t) return;
-  if (t.dataset.theme){ localStorage.setItem(THEME_KEY, t.dataset.theme); applyTheme(); return; }
-  if (t.dataset.del){ const [side,idx] = t.dataset.del.split(":"); S[side].splice(+idx,1); touch(); return; }
-  if (t.dataset.move){ const [side,idx] = t.dataset.move.split(":"); const [id] = S[side].splice(+idx,1);
-    const other = side === "left" ? "right" : "left"; S[other].push(id); touch(); return; }
-  if (t.dataset.add){ const id = t.dataset.add; const side = SEG[id]?.side || "right";
+  const el = e.target.closest("button, .seg"); if (!el) return;
+  if (el.dataset.lang){ lang = el.dataset.lang; localStorage.setItem(LANG_KEY, lang); applyLang(); return; }
+  if (el.dataset.theme){ localStorage.setItem(THEME_KEY, el.dataset.theme); applyTheme(); return; }
+  if (el.dataset.del){
+    const [side,idx] = el.dataset.del.split(":"); const i = +idx;
+    S[side].splice(i,1);
+    if (selected && selected.startsWith(side + ":")){
+      const si = +selected.split(":")[1];
+      if (si === i) selected = null;
+      else if (si > i) selected = side + ":" + (si - 1);
+    }
+    touch(); return;
+  }
+  if (el.dataset.move){
+    const [side,idx] = el.dataset.move.split(":"); const i = +idx;
+    const [id] = S[side].splice(i,1);
+    const other = side === "left" ? "right" : "left"; S[other].push(id);
+    if (selected && selected.startsWith(side + ":")){
+      const si = +selected.split(":")[1];
+      if (si === i) selected = other + ":" + (S[other].length - 1);
+      else if (si > i) selected = side + ":" + (si - 1);
+    }
+    touch(); return;
+  }
+  if (el.dataset.add){ const id = el.dataset.add; const side = SEG[id]?.side || "right";
     S[side].push(id); selected = side + ":" + (S[side].length-1); touch(); return; }
-  if (t.dataset.preset){
-    const key = t.dataset.preset;
+  if (el.dataset.preset){
+    const key = el.dataset.preset;
     const p = structuredClone(PRESETS[key]);
     S.preset = p.ompPreset || key;                 // un preset local se sérialise en `custom`
     S.separator = p.sep; S.left = p.left; S.right = p.right; S.opts = p.opts;
-    for (const k of ["contextLine","sessionAccent","transparent","showHookStatus"]) if (k in p) S[k] = p[k];
+    for (const k of ["contextLine","sessionAccent","transparent","compactThinkingLevel","showHookStatus"]) if (k in p) S[k] = p[k];
+    if (selected && !selected.startsWith("add:")) selected = null;
     save(); syncControls(); renderAll(); return;
   }
-  if (t.dataset.tab){ setTab(t.dataset.tab); openDrawer(); return; }
-  if (t.classList.contains("seg")){
-    selected = t.dataset.side ? t.dataset.side + ":" + t.dataset.idx : "add:" + t.dataset.add;
+  if (el.dataset.tab){ setTab(el.dataset.tab); openDrawer(); return; }
+  if (el.classList.contains("seg")){
+    selected = el.dataset.side ? el.dataset.side + ":" + el.dataset.idx : "add:" + el.dataset.add;
     renderOptions(); renderLists(); return;
   }
 });
@@ -767,11 +971,16 @@ document.addEventListener("change", e=>{
   const el = e.target;
   if (el.dataset.opt){ const key = el.dataset.opt, [id,k] = key.split(":");
     const spec = SEG[id].opts[k];
+    if (spec.t === "num" && spec.optional && el.value.trim() === ""){
+      if (S.opts[id]) delete S.opts[id][k];
+      touch(); return;
+    }
     let v = spec.t === "bool" ? el.checked : (spec.t === "num" ? +el.value : el.value);
+    if (spec.t === "num" && (!Number.isFinite(v) || v < 1)){ v = spec.optional ? "" : spec.def; el.value = v; if (spec.optional){ if (S.opts[id]) delete S.opts[id][k]; touch(); return; } }
     setOpt(key, v); touch(); return; }
   const id = el.id;
   if (["separator","contextLine"].includes(id)){ S[id] = el.value; save(); renderPreview(); renderExport(); }
-  if (["sessionAccent","transparent","showHookStatus"].includes(id)){ S[id] = el.checked; save(); renderExport(); }
+  if (["sessionAccent","transparent","compactThinkingLevel","showHookStatus"].includes(id)){ S[id] = el.checked; save(); renderExport(); }
   if (id === "symPreset"){ symbols = el.value; updateBadge(); renderAll(); return; }
   if (id === "samples"){ renderPreview(); return; }
 });
@@ -784,6 +993,7 @@ document.getElementById("btnMine").onclick = ()=>{
     "statusLine.contextLine = " + MINE.contextLine,
     "statusLine.sessionAccent = " + MINE.sessionAccent,
     "statusLine.transparent = " + MINE.transparent,
+    "statusLine.compactThinkingLevel = " + !!MINE.compactThinkingLevel,
     "statusLine.showHookStatus = " + MINE.showHookStatus,
     "statusLine.leftSegments = " + JSON.stringify(MINE.left),
     "statusLine.rightSegments = " + JSON.stringify(MINE.right),
@@ -803,8 +1013,8 @@ document.getElementById("btnCopy").onclick = async ()=>{
       ok = document.execCommand("copy"); ta.remove();
     } catch { ok = false; }
   }
-  btn.textContent = ok ? "Copié ✓" : "Copie refusée — sélectionne le texte";
-  setTimeout(()=> btn.textContent = "Copier la config", 1500);
+  btn.textContent = ok ? t("copiedOk") : t("copiedErr");
+  setTimeout(()=> btn.textContent = t("copyBtn"), 1500);
 };
 document.getElementById("btnDownload").onclick = ()=>{
   const blob = new Blob([toYaml()], {type:"text/yaml"});
@@ -812,7 +1022,7 @@ document.getElementById("btnDownload").onclick = ()=>{
   a.click(); URL.revokeObjectURL(a.href);
 };
 
-renderPresets(); syncControls(); applyTheme(); renderAll();
+renderPresets(); syncControls(); applyTheme(); applyLang();
 </script>
 </body>
 </html>

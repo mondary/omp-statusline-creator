@@ -43,7 +43,8 @@ def read_readme_versions() -> dict:
         if not path.exists():
             continue
         match = README_PATTERN.search(path.read_text())
-        out[path.name] = match.group(2) if match else "(pas de ligne de version)"
+        if match:
+            out[path.name] = match.group(2)
     return out
 
 
@@ -75,7 +76,8 @@ def main() -> None:
         if hub != app or mismatched:
             details = [f"VERSION={hub}", f"index.html={app}"] + [f"{n}={v}" for n, v in mismatched.items()]
             sys.exit("désynchronisé — " + ", ".join(details) + " (lancer bump.py <version>)")
-        print(f"aligné : {hub} (VERSION, index.html, {', '.join(readmes)})")
+        checked = ["VERSION", "index.html", *readmes]
+        print(f"aligné : {hub} ({', '.join(checked)})")
         return
 
     target = args[0] if args else next_version(hub)

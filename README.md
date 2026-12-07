@@ -12,32 +12,33 @@ Thème clair : ![Configurateur en thème clair](store/screenshots/02-configurate
 
 ## ✅ Fonctionnalités
 
-- **Catalogue complet** : les 26 segments d'OMP (`pi`, `status`, `model`, `mode`, `path`, `git`,
-  `pr`, `subagents`, `session`, `session_name`, `collab`, `vim`, `hostname`, `token_in`,
-  `token_out`, `token_total`, `token_rate`, `cache_read`, `cache_write`, `cache_hit`, `cost`,
-  `context_pct`, `context_total`, `time_spent`, `time`, `usage`) — description, exemple de rendu,
-  bascule gauche/droite, ajout au clic.
+- **Catalogue complet** : les 29 segments d'OMP (`pi`, `status`, `model`, `mode`, `path`, `git`,
+  `pr`, `subagents`, `session`, `session_name`, `collab`, `stream`, `vim`, `tree`, `hostname`,
+  `token_in`, `token_out`, `token_total`, `token_rate`, `cache_read`, `cache_write`, `cache_hit`,
+  `cache`, `cost`, `context_pct`, `context_total`, `time_spent`, `time`, `usage`) — description,
+  exemple de rendu, bascule gauche/droite, ajout au clic.
 - **Presets d'origine** copiés à l'identique (`default`, `minimal`, `compact`, `full`, `nerd`,
   `ascii`, `custom`) en pilules, preset actif surligné — plus les pilules **customPK1** et
   **customPK2**, tes sélections. Un preset local se sérialise en `preset: custom`, seul format
   qu'OMP sait relire.
-- **Options réelles** : seuls `model`, `path`, `git` et `time` lisent des options ; l'app les
-  édite avec leurs défauts OMP affichés.
+- **Options réelles** : seuls `pi`, `model`, `path`, `git`, `time` et `usage` lisent des options ;
+  l'app les édite avec leurs défauts OMP affichés.
 - **Aperçu fidèle** : deux rangées comme dans le TUI (métriques incrustées dans la bordure haute,
   identité sous l'éditeur), trois jeux de données — **`exemple riche` par défaut** (on voit tout
   ce qui peut s'afficher), `ma session type` (ce que tu vois réellement) et `session vide` (quels
   segments se masquent tout seuls) — avec les glyphes réels des presets `nerd` / `unicode` / `ascii`.
 - **Catalogue avec aperçu et état d'usage** : chaque ligne montre le **rendu réel du segment**
   (glyphe du preset choisi + valeur d'exemple, tronqué si trop long), puis un badge `◀`/`▶`/`◀▶`
-  et `×n` quand il est déjà présent, le compteur `n/26`, un filtre **« masquer les segments déjà
+  et `×n` quand il est déjà présent, le compteur `n/29`, un filtre **« masquer les segments déjà
   utilisés »** et le détail au survol (« utilisé : gauche ×2 »).
+- **Bilingue FR / EN** : sélecteur `FR` / `EN` dans l'en-tête (détection automatique via la
+  langue du navigateur ou `?lang=fr|en`, mémorisé dans le `localStorage`).
 - **Version visible** : la version courante s'affiche en permanence dans l'en-tête (badge `v…`) —
-  elle vient du `VERSION` du hub et est réécrite dans `index.html` par `python3 bump.py`
-  (contre-vérification : `python3 bump.py --check`).
+  elle vient du fichier `VERSION` à la racine et est réécrite dans `Web/index.html` par
+  `python3 scripts/bump.py` (contre-vérification : `python3 scripts/bump.py --check`).
 - **Version OMP affichée** : le sous-titre montre la version d'OMP **contre laquelle les glyphes
-  ont été extraits** (lue par `extract-symbols.py` sur `omp --version`, écrite dans `symbols.js`),
-  avec binaire et date en infobulle — plus de numéro figé dans le HTML.
-- **Interface responsive** : 3 colonnes au-delà de 1240 px, 2 au-delà de 1040, empilée en dessous ;
+  ont été extraits** (lue par `scripts/extract-symbols.py` sur `omp --version`, écrite dans
+  `Web/symbols.js`), avec binaire et date en infobulle — plus de numéro figé dans le HTML.
   les deux listes passent sur une seule colonne sous 780 px, et le tiroir occupe alors toute la
   largeur. Aucun débordement horizontal de 420 px à 1500 px.
 - **Deux surfaces distinctes** : `Exporter ▾` (action primaire, `⌘E`) ouvre **l'export**
@@ -58,7 +59,7 @@ Thème clair : ![Configurateur en thème clair](store/screenshots/02-configurate
 
 ## 🧠 Utilisation
 
-1. Ouvrir `index.html` ; l'app démarre sur la config courante (`Ma config actuelle`).
+1. Ouvrir `Web/index.html` ; l'app démarre sur la config courante (`Ma config actuelle`).
    Panneaux : catalogue à gauche, aperçu + listes au centre, presets / réglages / options à droite.
 2. Cliquer les segments du catalogue, réordonner par glisser-déposer, `⇄` change de côté, `×` retire.
 3. Vérifier l'aperçu, puis ouvrir **Export / Import** dans l'en-tête, onglet **Commandes**,
@@ -68,8 +69,8 @@ Thème clair : ![Configurateur en thème clair](store/screenshots/02-configurate
 ## ⚙️ Réglages
 
 Les réglages exportés sont ceux du schéma OMP : `preset`, `separator`, `contextLine`,
-`sessionAccent`, `transparent`, `showHookStatus`, `leftSegments`, `rightSegments`,
-`segmentOptions`.
+`sessionAccent`, `transparent`, `compactThinkingLevel`, `showHookStatus`, `leftSegments`,
+`rightSegments`, `segmentOptions`.
 
 Deux points vérifiés dans le binaire, et signalés dans l'interface :
 
@@ -81,31 +82,28 @@ Deux points vérifiés dans le binaire, et signalés dans l'interface :
 ## 🧾 Commandes
 
 ```bash
-open index.html                 # lancer l'app (aucun serveur, aucune dépendance)
-python3 extract-symbols.py      # régénérer symbols.js depuis le binaire omp du PATH
-python3 extract-symbols.py /chemin/vers/omp
-python3 bump.py                 # bump CalVer : VERSION du hub + constantes index.html + READMEs
-python3 bump.py 2026.10.01      # forcer une version (synchronise les 4 porteurs)
-python3 bump.py --check         # vérifie VERSION <-> interface <-> READMEs FR/EN
-
+open Web/index.html                      # lancer l'app (aucun serveur, aucune dépendance)
+python3 scripts/extract-symbols.py       # régénérer Web/symbols.js depuis le binaire omp du PATH
+python3 scripts/extract-symbols.py /chemin/vers/omp
+python3 scripts/bump.py                  # bump CalVer : VERSION + Web/index.html (+ READMEs si applicable)
+python3 scripts/bump.py 2026.10.01       # forcer une version
+python3 scripts/bump.py --check          # vérifie VERSION <-> Web/index.html
 omp config get statusLine.leftSegments          # vérifier ce qui est appliqué
 omp config set statusLine.preset custom         # ce que produit l'onglet « Commandes »
 ```
 
 ## 📦 Build & Package
 
-Aucun build : `index.html` + `symbols.js` sont servis tels quels (ouvrir le fichier suffit).
-`symbols.js` est **généré** — ne pas l'éditer à la main. La constante `APP_VERSION` d'`index.html`
-est écrite par `bump.py` (elle alimente le badge de version de l'en-tête) — ne pas l'éditer non
-plus. `icon.png` (copie de `icon2.png`) est l'icône de l'app ; une copie est maintenue à la racine du dépôt (convention). `icon2b.png` est la source haute résolution.
+Aucun build : `Web/index.html` + `Web/symbols.js` sont servis tels quels (ouvrir le fichier suffit).
+`Web/symbols.js` est **généré** — ne pas l'éditer à la main. La constante `APP_VERSION` de
+`Web/index.html` est écrite par `scripts/bump.py` (elle alimente le badge de version de l'en-tête)
+— ne pas l'éditer non plus. `Web/icon.png` (copie de `Web/icon2.png`) est l'icône de l'app ; une
+copie est maintenue à la racine du dépôt (convention). `Web/icon2b.png` est la source haute résolution.
 
 ## 🧪 Installation
 
-Rien à installer : récupérer le dossier du hub (`tools/omp-statusline-creator/`) et ouvrir
-`index.html`. L'état du composeur est conservé dans le `localStorage` du navigateur ; l'app
-n'écrit jamais sur le disque.
-
-## 📋 Voir le [CHANGELOG](../../CHANGELOG.md) pour l'historique complet
+Rien à installer : cloner le dépôt et ouvrir `Web/index.html`. L'état du composeur est conservé
+dans le `localStorage` du navigateur ; l'app n'écrit jamais sur le disque.
 
 ## 🔗 Liens
 
@@ -123,4 +121,4 @@ n'écrit jamais sur le disque.
 - Les glyphes `nerd` exigent une police Nerd Font installée pour s'afficher ; les presets
   `unicode` et `ascii` passent partout.
 - Si Stencil ajoute ou renomme un segment, le catalogue doit être mis à jour à la main
-  (`extract-symbols.py` ne rafraîchit que les glyphes).
+  (`scripts/extract-symbols.py` ne rafraîchit que les glyphes).
